@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDV Portfolio & Documentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* --- Dynamic Theme Variables --- */
+            /* Default: Aurora (Intro/Overview) */
+            --grad-1: #c471ed;
+            --grad-2: #f64f59;
+            --grad-3: #12c2e9;
+            --grad-4: #c471ed;
+
+            /* Glassmorphism Specs */
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            
+            /* UI Colors */
+            --primary: #4f46e5;
+            --text-dark: #1e293b;
+            --text-gray: #475569;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            /* STRICT NO HORIZONTAL SCROLL */
+            overflow: hidden; 
+            
+            /* Fluid Background */
+            background: linear-gradient(-45deg, var(--grad-1), var(--grad-2), var(--grad-3), var(--grad-4));
+            background-size: 400% 400%;
+            transition: background 2.5s ease; 
+            animation: gradientBG 18s ease infinite;
+            
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Main Application Shell --- */
+        .app-container {
+            width: 100%;
+            max-width: 1600px;
+            height: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 280px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.15);
+            flex-shrink: 0;
+        }
+
+        .logo-area { margin-bottom: 30px; padding-left: 10px; }
+        .logo-area h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+        .logo-area span {
+            font-size: 12px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+        }
+
+        .nav-menu { list-style: none; flex: 1; overflow-y: auto; }
+        .nav-item { margin-bottom: 8px; }
+
+        /* Divider between Overview and Assignments */
+        .nav-divider {
+            height: 1px;
+            background: rgba(0,0,0,0.05);
+            margin: 15px 10px;
+        }
+        .nav-label {
+            font-size: 11px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-left: 18px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            opacity: 0.7;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            color: var(--text-gray);
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            font-feature-settings: "tnum"; 
+        }
+
+        .nav-btn:hover {
+            color: var(--primary);
+            background: rgba(255,255,255,0.5);
+            transform: translateX(4px);
+        }
+
+        .nav-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .nav-btn.active::before {
+            content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+            height: 20px; width: 4px; background: var(--primary); border-radius: 0 4px 4px 0;
+        }
+
+        /* --- Content Area --- */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: rgba(255,255,255,0.2);
+            min-width: 0;
+        }
+
+        .content-header {
+            height: 70px;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            flex-shrink: 0;
+        }
+
+        .current-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            animation: fadeInTitle 0.5s forwards ease-out;
+        }
+        @keyframes fadeInTitle { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- The Glass Box (Holds both Text & Iframe) --- */
+        .viewer-container {
+            flex: 1;
+            margin: 30px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .viewer-container.loading { opacity: 0.5; transform: scale(0.99); }
+        .viewer-container.loaded { opacity: 1; transform: scale(1); }
+
+        /* 1. Iframe Wrapper */
+        .iframe-wrapper {
+            width: 100%;
+            height: 100%;
+            display: none; /* Hidden by default */
+        }
+        .iframe-wrapper.active { display: block; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* 2. Text Content Wrapper (Overview) */
+        .text-wrapper {
+            width: 100%;
+            height: 100%;
+            padding: 50px;
+            overflow-y: auto; /* Allow text scrolling */
+            display: none; /* Hidden by default */
+            color: var(--text-dark);
+        }
+        .text-wrapper.active { display: block; animation: fadeInText 0.4s ease-out; }
+        
+        @keyframes fadeInText { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Typography for Overview */
+        .overview-section { max-width: 900px; margin: 0 auto; }
+        .overview-section h2 { font-size: 28px; margin-bottom: 20px; color: var(--primary); }
+        .overview-section h3 { font-size: 18px; margin-top: 30px; margin-bottom: 12px; font-weight: 700; display: flex; align-items: center; }
+        .overview-section h3::before { content: ''; width: 6px; height: 20px; background: var(--primary); margin-right: 12px; border-radius: 2px; }
+        .overview-section p { line-height: 1.7; color: var(--text-gray); margin-bottom: 15px; }
+        .overview-section ul { padding-left: 20px; margin-bottom: 20px; color: var(--text-gray); }
+        .overview-section li { margin-bottom: 8px; line-height: 1.6; }
+        .highlight-box {
+            background: rgba(79, 70, 229, 0.05);
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        /* Loader */
+        .loader-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: white; display: flex; justify-content: center; align-items: center;
+            z-index: 10; transition: opacity 0.3s ease; pointer-events: none; opacity: 0;
+        }
+        .loader-overlay.show { opacity: 1; }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid rgba(79, 70, 229, 0.15);
+            border-left-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body { padding: 0; height: auto; display: block; overflow-y: auto; }
+            .app-container { border-radius: 0; flex-direction: column; height: auto; min-height: 100vh; }
+            .sidebar { width: 100%; height: auto; padding: 20px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.5); }
+            .logo-area { margin-bottom: 15px; }
+            .nav-menu { display: flex; overflow-x: auto; padding-bottom: 5px; flex-wrap: wrap; }
+            .nav-item { width: 48%; margin: 1%; } /* 2 buttons per row on mobile */
+            .nav-divider, .nav-label { display: none; }
+            .content-header { height: 50px; padding: 0 20px; }
+            .viewer-container { margin: 10px; height: 600px; /* Fixed height for mobile content */ border-radius: 12px; }
+            .text-wrapper { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <h1>IDV Portfolio</h1>
+                <span>Documentation</span>
+            </div>
+            
+            <ul class="nav-menu" id="menu-root">
+                </ul>
+        </aside>
+
+        <main class="content-area">
+            <header class="content-header">
+                <div class="current-title" id="page-title">Project Overview</div>
+                <div style="font-size: 12px; font-weight: 600; color: var(--text-gray); letter-spacing: 1px; opacity: 0.7;">ESTHER'S WORK</div>
+            </header>
+
+            <div class="viewer-container" id="view-box">
+                <div class="loader-overlay" id="loader">
+                    <div class="spinner"></div>
+                </div>
+
+                <div class="text-wrapper" id="text-wrapper">
+                    <div class="overview-section">
+                        <h2>Information Design & Visualization</h2>
+                        <p>This portfolio consolidates my entire learning journey through the IDV course. It serves as a unified dashboard to navigate, analyze, and review all assignments in one cohesive environment.</p>
+
+                        <div class="highlight-box">
+                            <strong>Core Objective:</strong> To merge disparate web assignments into a seamless, professional Single Page Application (SPA) without altering the original codebases.
+                        </div>
+
+                        <h3>1. Portfolio Contents</h3>
+                        <ul>
+                            <li><strong>Assignment 1:</strong> Introduction to Web Development & Self-Intro.</li>
+                            <li><strong>Assignment 2:</strong> Basic Data Visualization using D3.js (Bar & Pie Charts).</li>
+                            <li><strong>Assignment 3:</strong> Advanced Visual Interaction Techniques.</li>
+                            <li><strong>Assignment 4 (Parts 1 & 2):</strong> Complex Dataset Analysis and Visualization (The culmination of the course).</li>
+                        </ul>
+
+                        <h3>2. Integration Methodology</h3>
+                        <p>To ensure code stability and style isolation, I employed a <strong>Dashboard Shell Architecture</strong>:</p>
+                        <ul>
+                            <li><strong>Iframe Isolation:</strong> Each assignment runs in a strict sandbox. This prevents CSS conflicts (e.g., body background colors) and JavaScript variable collisions (e.g., D3 global variables).</li>
+                            <li><strong>Dynamic State Management:</strong> A central JavaScript controller manages the active state, loading content on demand to optimize performance.</li>
+                        </ul>
+
+                        <h3>3. Challenges & Solutions</h3>
+                        <p><strong>Challenge: Visual Consistency</strong><br>
+                        The original assignments have vastly different color schemes. Placing them in a unified frame felt disjointed.</p>
+                        <p><em>Solution: Contextual Ambiance.</em> I implemented a dynamic theming system. The main application background adapts its gradient colors based on the active assignment (e.g., Warm Orange for charts, Deep Blue for datasets), creating an immersive experience.</p>
+                        
+                        <p><strong>Challenge: Scrollbar Hell</strong><br>
+                        Merging pages often results in double scrollbars (one for the window, one for the iframe).</p>
+                        <p><em>Solution: Layout Engineering.</em> By using Flexbox with `overflow: hidden` on the body and calculating strict heights for the container, I eliminated horizontal scrolling entirely and restricted vertical scrolling to specific content areas.</p>
+                    </div>
+                </div>
+
+                <div class="iframe-wrapper" id="iframe-wrapper">
+                    <iframe id="main-frame" name="main-frame" title="Project View"></iframe>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- Data Configuration ---
+        // type: 'text' = Internal Overview, 'iframe' = External Assignment
+        const menuItems = [
+            { id: 0, type: 'label', text: 'General' },
+            { id: 'overview', type: 'text', name: 'Project Overview', theme: 'default' },
+            
+            { id: 1, type: 'label', text: 'Assignments' },
+            { id: 'a1', type: 'iframe', name: 'Assignment 1', url: 'https://estherchan702.github.io/IDV-assignment1/index.html2.html', theme: 'default' },
+            { id: 'a2', type: 'iframe', name: 'Assignment 2', url: 'https://estherchan702.github.io/IDV-assignment2/index.html', theme: 'warm-theme' },
+            { id: 'a3', type: 'iframe', name: 'Assignment 3', url: 'https://estherchan702.github.io/IDV-assignment3/assignment3.html', theme: 'default' },
+            { id: 'a4-1', type: 'iframe', name: 'Assignment 4 (Part 1)', url: 'https://estherchan702.github.io/IDV-assignment4/data1.html', theme: 'deep-blue-theme' },
+            { id: 'a4-2', type: 'iframe', name: 'Assignment 4 (Part 2)', url: 'https://estherchan702.github.io/IDV-assignment4/data2.html', theme: 'deep-blue-theme' }
+        ];
+
+        // --- Color Themes ---
+        const colorThemes = {
+            "default": ["#c471ed", "#f64f59", "#12c2e9", "#c471ed"],
+            "warm-theme": ["#ff9966", "#ff5e62", "#f2994a", "#f6d365"],
+            "deep-blue-theme": ["#0f172a", "#1e3a8a", "#172554", "#312e81"]
+        };
+
+        // DOM Elements
+        const menuRoot = document.getElementById('menu-root');
+        const titleEl = document.getElementById('page-title');
+        const viewBox = document.getElementById('view-box');
+        const textWrapper = document.getElementById('text-wrapper');
+        const iframeWrapper = document.getElementById('iframe-wrapper');
+        const mainFrame = document.getElementById('main-frame');
+        const loader = document.getElementById('loader');
+        const rootStyle = document.documentElement.style;
+
+        // Initialize
+        function init() {
+            renderMenu();
+            activateItem(1); // Index 1 is the "Project Overview" (Index 0 is a label)
+        }
+
+        function renderMenu() {
+            menuItems.forEach((item, index) => {
+                if (item.type === 'label') {
+                    // Create Divider/Label
+                    if (index > 0) {
+                        const div = document.createElement('div');
+                        div.className = 'nav-divider';
+                        menuRoot.appendChild(div);
+                    }
+                    const label = document.createElement('div');
+                    label.className = 'nav-label';
+                    label.innerText = item.text;
+                    menuRoot.appendChild(label);
+                } else {
+                    // Create Button
+                    const li = document.createElement('li');
+                    li.className = 'nav-item';
+                    const btn = document.createElement('button');
+                    btn.className = 'nav-btn';
+                    btn.dataset.index = index; // Store index for reference
+                    btn.innerText = item.name;
+                    btn.onclick = () => activateItem(index);
+                    li.appendChild(btn);
+                    menuRoot.appendChild(li);
+                }
+            });
+        }
+
+        function activateItem(index) {
+            const item = menuItems[index];
+            if (!item || item.type === 'label') return;
+
+            // 1. Update Buttons State
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (parseInt(btn.dataset.index) === index) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // 2. Update Header Title
+            titleEl.innerText = item.name;
+            document.title = `${item.name} | IDV Portfolio`;
+
+            // 3. Update Background Theme
+            const themeColors = colorThemes[item.theme || "default"];
+            rootStyle.setProperty('--grad-1', themeColors[0]);
+            rootStyle.setProperty('--grad-2', themeColors[1]);
+            rootStyle.setProperty('--grad-3', themeColors[2]);
+            rootStyle.setProperty('--grad-4', themeColors[3]);
+
+            // 4. Handle Content Switching
+            // Trigger exit animation
+            viewBox.classList.remove('loaded');
+            viewBox.classList.add('loading');
+            
+            setTimeout(() => {
+                if (item.type === 'text') {
+                    // Show Text, Hide Iframe
+                    iframeWrapper.classList.remove('active');
+                    textWrapper.classList.add('active');
+                    
+                    // Finish animation quickly for text
+                    viewBox.classList.remove('loading');
+                    viewBox.classList.add('loaded');
+                    
+                } else if (item.type === 'iframe') {
+                    // Show Iframe, Hide Text
+                    textWrapper.classList.remove('active');
+                    iframeWrapper.classList.add('active');
+                    loader.classList.add('show'); // Show loader
+                    
+                    mainFrame.src = item.url;
+                    
+                    mainFrame.onload = () => {
+                        setTimeout(() => {
+                            loader.classList.remove('show');
+                            viewBox.classList.remove('loading');
+                            viewBox.classList.add('loaded');
+                        }, 300);
+                    };
+                }
+            }, 300); // Wait for CSS transition
+        }
+
+        init();
+    </script>
+</body>
+</html>
